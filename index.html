@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan Integral de Seguridad para Sistemas Operativos</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#EEF2FA;
+  --surface:#FFFFFF;
+  --text:#1A2540;
+  --sub:#4A5878;
+  --dim:#8A96B0;
+  --border:rgba(0,0,0,0.07);
+  --sh:0 2px 16px rgba(26,37,64,0.10);
+  --sh-lg:0 8px 40px rgba(26,37,64,0.15);
+}
+html,body{width:100%;height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);overflow:hidden;}
+/* TOPBAR */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:200;height:50px;background:rgba(255,255,255,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:12px;}
+.tb-icon{width:30px;height:30px;background:linear-gradient(135deg,#1D4ED8,#0EA5E9);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 3px 10px rgba(29,78,216,0.3);}
+#topbar h1{font-size:13.5px;font-weight:700;color:var(--text);}
+.sep{width:1px;height:18px;background:var(--border);}
+.tb-sub{font-size:11.5px;color:var(--dim);}
+.badges{margin-left:auto;display:flex;gap:7px;}
+.badge{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;border:1px solid;}
+.b-blue{color:#1D4ED8;background:rgba(29,78,216,0.07);border-color:rgba(29,78,216,0.2);}
+.b-teal{color:#0891B2;background:rgba(8,145,178,0.07);border-color:rgba(8,145,178,0.2);}
+/* CANVAS */
+#canvas{position:fixed;top:50px;left:0;right:0;bottom:0;cursor:grab;overflow:hidden;}
+#canvas:active{cursor:grabbing;}
+/* PANEL */
+#panel{position:fixed;right:20px;top:66px;z-index:300;width:272px;background:white;border-radius:16px;border:1px solid var(--border);box-shadow:var(--sh-lg);padding:20px;transform:translateX(310px);transition:transform 0.38s cubic-bezier(0.34,1.4,0.64,1);pointer-events:none;}
+#panel.open{transform:translateX(0);pointer-events:all;}
+.p-bar{height:3px;border-radius:2px;margin-bottom:14px;}
+.p-icon{font-size:24px;display:block;margin-bottom:6px;}
+.p-title{font-size:14px;font-weight:700;margin-bottom:12px;line-height:1.4;}
+.p-items{list-style:none;}
+.p-items li{font-size:12px;color:var(--sub);padding:6px 0;border-bottom:1px solid rgba(0,0,0,0.05);display:flex;gap:7px;align-items:flex-start;line-height:1.45;}
+.p-items li:last-child{border-bottom:none;}
+.p-close{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:6px;background:rgba(0,0,0,0.05);border:none;cursor:pointer;font-size:12px;color:var(--dim);display:flex;align-items:center;justify-content:center;}
+.p-close:hover{background:rgba(0,0,0,0.1);}
+/* ZOOM */
+#zc{position:fixed;bottom:22px;right:22px;z-index:200;display:flex;flex-direction:column;gap:5px;}
+.zb{width:36px;height:36px;background:white;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:17px;color:var(--text);display:flex;align-items:center;justify-content:center;box-shadow:var(--sh);transition:all 0.15s;}
+.zb:hover{background:var(--text);color:white;}
+/* LEGEND */
+#leg{position:fixed;bottom:22px;left:22px;z-index:200;background:white;border-radius:12px;border:1px solid var(--border);box-shadow:var(--sh);padding:12px 15px;}
+#leg h4{font-size:10px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.lr{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:11px;color:var(--sub);}
+.ld{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+/* HINT */
+#hint{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;background:rgba(26,37,64,0.82);backdrop-filter:blur(8px);color:rgba(255,255,255,0.85);font-size:11.5px;padding:7px 16px;border-radius:20px;pointer-events:none;transition:opacity 0.5s;}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div class="tb-icon">🛡️</div>
+  <h1>Plan Integral de Seguridad para Sistemas Operativos</h1>
+  <div class="sep"></div>
+  <span class="tb-sub">Mapa Mental Académico · Haz clic en los nodos para ver el detalle</span>
+  <div class="badges">
+    <span class="badge b-blue">NIST SP 800-30</span>
+    <span class="badge b-teal">ISO/IEC 27001</span>
+  </div>
+</div>
+
+<div id="canvas"><svg id="svg" xmlns="http://www.w3.org/2000/svg" style="position:absolute;top:0;left:0;transform-origin:0 0;overflow:visible;"></svg></div>
+
+<div id="panel">
+  <button class="p-close" id="pclose">✕</button>
+  <div class="p-bar" id="pbar"></div>
+  <span class="p-icon" id="picon"></span>
+  <div class="p-title" id="ptitle"></div>
+  <ul class="p-items" id="pitems"></ul>
+</div>
+
+<div id="zc">
+  <button class="zb" id="zi">+</button>
+  <button class="zb" id="zo">−</button>
+  <button class="zb" id="zr" style="font-size:12px">↺</button>
+</div>
+
+<div id="leg">
+  <h4>Grupos</h4>
+  <div class="lr"><div class="ld" style="background:#1D4ED8"></div>Contexto y Alcance</div>
+  <div class="lr"><div class="ld" style="background:#DC2626"></div>Gestión de Riesgos</div>
+  <div class="lr"><div class="ld" style="background:#059669"></div>Controles Técnicos</div>
+  <div class="lr"><div class="ld" style="background:#7C3AED"></div>Gobernanza</div>
+  <div class="lr"><div class="ld" style="background:#D97706"></div>Recursos y Mejora</div>
+</div>
+
+<div id="hint">Rueda del mouse para zoom · Arrastra para moverte · Clic en nodo para detalles</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const BRANCHES = [
+  {
+    id:'ctx', label:'Contexto\ny Alcance', icon:'📌', color:'#1D4ED8', light:'#EFF6FF',
+    angle:-130,
+    detail:['Importancia del SO en la infraestructura TI','Pilares CIA: Confidencialidad · Integridad · Disponibilidad','Riesgos clave: accesos no autorizados, ransomware, escalada de privilegios','Plataformas: Windows, Linux, macOS, VMs, nube, dispositivos móviles','Estándares base: NIST CSF e ISO/IEC 27001'],
+    children:[
+      {label:'Introducción\ny Objetivos', icon:'🎯',
+       detail:['Reducir vulnerabilidades ante ciberamenazas','Fortalecer la resiliencia del SO','Hardening y gestión de parches continua','Control de acceso con privilegios mínimos','Monitorización y registro de eventos','Presupuesto de ciberseguridad sostenible']},
+      {label:'Tipos de\nControles', icon:'🔧',
+       detail:['Preventivos: evitar que ocurran incidentes','Detección: identificar amenazas activas en tiempo real','Correctivos: restaurar sistemas y remediar impacto']},
+    ]
+  },
+  {
+    id:'risk', label:'Evaluación\nde Riesgos', icon:'🔍', color:'#DC2626', light:'#FEF2F2',
+    angle:-55,
+    detail:['Metodología base: NIST SP 800-30','Inventario y clasificación de activos críticos','Análisis sistemático de vulnerabilidades','Modelado de amenazas y vectores de ataque','Priorización de riesgos según exposición','Asignación eficiente de recursos según criticidad'],
+    children:[
+      {label:'Políticas de\nSeguridad', icon:'📋',
+       detail:['Marco normativo: ISO/IEC 27001','Políticas de control de acceso','Gestión de configuración del sistema','Respuesta y gestión de incidentes','Backups y recuperación ante desastres','Objetivos: Coherencia · Cumplimiento · Gobernanza']},
+    ]
+  },
+  {
+    id:'tech', label:'Controles\nTécnicos', icon:'⚙️', color:'#059669', light:'#ECFDF5',
+    angle:5,
+    detail:['Hardening: deshabilitar servicios innecesarios','Eliminar credenciales y configuraciones predeterminadas','Aplicar CIS Benchmarks por sistema operativo','Principio de privilegios mínimos (PoLP)','MFA para autenticación reforzada según NIST'],
+    children:[
+      {label:'Gestión de\nParches', icon:'🩹',
+       detail:['Automatización del ciclo de actualización','Ciclos mensuales de parcheo planificados','Parches de emergencia con respuesta rápida','Validación post-parche en entornos de prueba']},
+      {label:'Backup &\nRecuperación', icon:'☁️',
+       detail:['Copias incrementales diarias automatizadas','Almacenamiento externo y/o en la nube','Pruebas periódicas de restauración verificadas','Garantizar continuidad operativa del negocio']},
+      {label:'Registro y\nMonitoreo', icon:'📊',
+       detail:['Marco NIST SP 800-137 (ISCM)','Registro centralizado de eventos del sistema','Alertas automatizadas ante anomalías','Mejora de detección temprana y respuesta a incidentes']},
+    ]
+  },
+  {
+    id:'gov', label:'Gobernanza\nAdministrativa', icon:'👤', color:'#7C3AED', light:'#F5F3FF',
+    angle:75,
+    detail:['Capacitación continua en seguridad al personal','Revisiones periódicas de permisos de acceso','Auditorías de seguridad programadas y documentadas','Análisis de antecedentes del personal con acceso crítico','El error humano es la causa más frecuente de incidentes'],
+    children:[
+      {label:'Limitantes\nIdentificadas', icon:'⚠️',
+       detail:['Restricciones presupuestarias: SIEM, endpoints, auditorías','Escasez de personal especializado y actualizado','Resistencia al cambio organizacional de usuarios','Heterogeneidad de plataformas (Windows/Linux/macOS/nube)','Evolución constante de amenazas y vulnerabilidades']},
+    ]
+  },
+  {
+    id:'imp', label:'Presupuesto\ny Mejora', icon:'📈', color:'#D97706', light:'#FFFBEB',
+    angle:148,
+    detail:['Inversión alineada al nivel real de riesgo','Protección de endpoints y plataformas SIEM','Infraestructura de backup y alta disponibilidad','Programas de concienciación y formación del personal','Consultoría externa especializada en ciberseguridad','Priorizar sistemas de mayor riesgo e impacto'],
+    children:[
+      {label:'Monitoreo\nContinuo', icon:'🔄',
+       detail:['NIST CSF como marco de referencia','KPI y métricas de rendimiento de seguridad','Auditorías periódicas planificadas','Pruebas de penetración (pentesting)','Revisión anual de políticas y controles','Adaptación ágil a amenazas emergentes']},
+      {label:'Conclusión\nIntegral', icon:'✅',
+       detail:['Enfoque integrado: Gobernanza + Técnico + Presupuesto + Monitoreo','Mayor resiliencia y reducción de vulnerabilidades','Protección efectiva de activos críticos de la organización','Continuidad operativa garantizada ante incidentes','Cumplimiento normativo y reputación institucional fortalecida']},
+    ]
+  },
+];
+
+// ─── SVG HELPERS ────────────────────────────────────────────────────────────
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('svg');
+const $ = (tag,a={})=>{ const e=document.createElementNS(NS,tag); for(const[k,v] of Object.entries(a)) e.setAttribute(k,v); return e; };
+const T = (x,y,t,o={})=>{ const e=$(  'text',{x,y,'text-anchor':o.a||'middle','dominant-baseline':o.b||'middle',fill:o.c||'#1A2540','font-size':o.s||13,'font-family':'DM Sans,sans-serif','font-weight':o.w||400}); e.textContent=t; return e; };
+function ML(g,x,y,text,o={}){ const ls=text.split('\n'), lh=(o.s||13)*1.38, sy=y-(ls.length-1)*lh/2; ls.forEach((l,i)=>g.appendChild(T(x,sy+i*lh,l,o))); }
+function RD(x,y,w,h,r,fill,stroke,sw=1.5){ return $('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:r,fill,stroke:'stroke'in{}?stroke:stroke,'stroke-width':sw}); }
+function RR(x,y,w,h,r,f,s='none',sw=0){ const e=$('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:r,fill:f,stroke:s,'stroke-width':sw}); return e; }
+function CC(x1,y1,x2,y2,col,sw=2,dash=''){ const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy)||1,ox=-dy/len*25,oy=dx/len*25; const p=$('path',{d:`M${x1},${y1} Q${mx+ox},${my+oy} ${x2},${y2}`,stroke:col,'stroke-width':sw,fill:'none','stroke-linecap':'round'}); if(dash)p.setAttribute('stroke-dasharray',dash); return p; }
+
+// ─── DEFS ───────────────────────────────────────────────────────────────────
+const defs=$('defs');
+defs.innerHTML=`
+<filter id="fc" x="-25%" y="-25%" width="150%" height="150%">
+  <feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="rgba(26,37,64,0.11)"/>
+</filter>
+<filter id="fh" x="-25%" y="-25%" width="150%" height="150%">
+  <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="rgba(26,37,64,0.18)"/>
+</filter>
+<filter id="fcenter" x="-40%" y="-40%" width="180%" height="180%">
+  <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="rgba(29,78,216,0.22)"/>
+</filter>
+${BRANCHES.map(b=>`<linearGradient id="g-${b.id}" x1="0%" y1="0%" x2="100%" y2="100%">
+  <stop offset="0%" stop-color="${b.color}"/>
+  <stop offset="100%" stop-color="${b.color}BB"/>
+</linearGradient>`).join('')}`;
+svg.appendChild(defs);
+
+// ─── LAYERS ──────────────────────────────────────────────────────────────────
+const Lbg=$('g'), Llines=$('g'), Lnodes=$('g');
+svg.appendChild(Lbg); svg.appendChild(Llines); svg.appendChild(Lnodes);
+
+// ─── LAYOUT CONSTANTS ───────────────────────────────────────────────────────
+const CX=0, CY=0, DEG=Math.PI/180;
+const R1=220;  // center→branch
+const R2=180;  // branch→child
+const BW=138, BH=52;   // branch node
+const CW=128, CH=44;   // child node
+
+// ─── DRAW ────────────────────────────────────────────────────────────────────
+function makeNode(g, x, y, w, h, r, fillGrad, strokeColor, icon, label, isMain) {
+  g.setAttribute('cursor','pointer');
+  g.setAttribute('filter','url(#fc)');
+
+  const rect = $('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:r,fill:fillGrad,stroke:isMain?'none':strokeColor,'stroke-width':isMain?0:1.2});
+  g.appendChild(rect);
+
+  if(isMain){
+    // Subtle inner shine
+    g.appendChild($('rect',{x:x-w/2+2,y:y-h/2+2,width:w-4,height:(h-4)/2,rx:r-1,fill:'rgba(255,255,255,0.15)'}));
+  }
+
+  // Icon circle
+  const ic = $('circle',{cx:x-w/2+(isMain?26:22),cy:y,r:isMain?16:13,fill:isMain?'rgba(255,255,255,0.2)':'rgba(0,0,0,0.04)'});
+  g.appendChild(ic);
+  g.appendChild(T(x-w/2+(isMain?26:22), y, icon, {s:isMain?17:14, a:'middle', b:'middle', c: isMain?'white':strokeColor}));
+
+  // Label
+  const lx = x-w/2+(isMain?52:44);
+  const availW = w - (isMain?56:48);
+  ML(g, lx + availW/2, y, label, {s: isMain?11.5:10.5, w: isMain?700:600, c: isMain?'white':strokeColor, a:'middle'});
+
+  return rect;
+}
+
+BRANCHES.forEach((b,bi) => {
+  const ba = b.angle * DEG;
+  const bx = CX + Math.cos(ba)*R1;
+  const by = CY + Math.sin(ba)*R1;
+
+  // Center → Branch connector
+  const mainLine = CC(CX, CY, bx, by, b.color, 2.2);
+  mainLine.setAttribute('opacity','0.7');
+  Llines.appendChild(mainLine);
+
+  // Children
+  const ch = b.children||[];
+  const spread = ch.length <= 1 ? 0 : 38;
+
+  ch.forEach((child,ci) => {
+    const off = ch.length===1 ? 0 : (ci-(ch.length-1)/2)*spread;
+    const ca = (ba) + off*DEG;
+    const cx2 = bx + Math.cos(ca)*R2;
+    const cy2 = by + Math.sin(ca)*R2;
+
+    const childLine = CC(bx, by, cx2, cy2, b.color, 1.4, '5 4');
+    childLine.setAttribute('opacity','0.4');
+    Llines.appendChild(childLine);
+
+    const cg = $('g');
+    const crect = makeNode(cg, cx2, cy2, CW, CH, 11, b.light, b.color, child.icon, child.label, false);
+
+    cg.addEventListener('click',e=>{e.stopPropagation();openPanel(b.color,b.light,child.icon,child.label.replace('\n',' '),child.detail);});
+    cg.addEventListener('mouseenter',()=>{cg.setAttribute('filter','url(#fh)');crect.setAttribute('fill',shadeColor(b.light,-5));});
+    cg.addEventListener('mouseleave',()=>{cg.setAttribute('filter','url(#fc)');crect.setAttribute('fill',b.light);});
+    Lnodes.appendChild(cg);
+  });
+
+  // Branch node
+  const bg = $('g');
+  const brect = makeNode(bg, bx, by, BW, BH, 14, `url(#g-${b.id})`, b.color, b.icon, b.label, true);
+
+  bg.addEventListener('click',e=>{e.stopPropagation();openPanel(b.color,b.light,b.icon,b.label.replace('\n',' '),b.detail);});
+  bg.addEventListener('mouseenter',()=>{bg.setAttribute('filter','url(#fh)');});
+  bg.addEventListener('mouseleave',()=>{bg.setAttribute('filter','url(#fc)');});
+  Lnodes.appendChild(bg);
+});
+
+// ─── CENTER ──────────────────────────────────────────────────────────────────
+const cg=$('g'); cg.setAttribute('filter','url(#fcenter)');
+[90,72,58].forEach((r,i)=>{
+  const fills=['rgba(29,78,216,0.10)','rgba(29,78,216,0.18)','white'];
+  const strokes=['none','none','#1D4ED8'];
+  const sws=[0,0,2.5];
+  cg.appendChild($('circle',{cx:CX,cy:CY,r,fill:fills[i],stroke:strokes[i],'stroke-width':sws[i]}));
+});
+cg.appendChild(T(CX,CY-20,'🛡️',{s:24,b:'middle'}));
+ML(cg,CX,CY+8,'Plan Integral\nde Seguridad',{s:10.5,w:700,c:'#1E3A8A',a:'middle'});
+cg.appendChild(T(CX,CY+36,'para S.O.',{s:9.5,w:500,c:'#3B82F6',a:'middle'}));
+Lnodes.appendChild(cg);
+
+// ─── UTIL ────────────────────────────────────────────────────────────────────
+function shadeColor(c,p){ return c; } // keep simple
+
+// ─── VIEWPORT ────────────────────────────────────────────────────────────────
+let vx=0,vy=0,vs=0.82;
+const canvas=document.getElementById('canvas');
+function applyT(){
+  const cw=canvas.clientWidth,ch=canvas.clientHeight;
+  svg.style.transform=`translate(${cw/2+vx}px,${ch/2+vy}px) scale(${vs})`;
+}
+applyT();
+window.addEventListener('resize',applyT);
+
+let drag=false,lx=0,ly=0;
+canvas.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;});
+window.addEventListener('mouseup',()=>drag=false);
+window.addEventListener('mousemove',e=>{if(!drag)return;vx+=e.clientX-lx;vy+=e.clientY-ly;lx=e.clientX;ly=e.clientY;applyT();});
+canvas.addEventListener('wheel',e=>{e.preventDefault();vs=Math.max(0.3,Math.min(3,vs-e.deltaY*0.001));applyT();},{passive:false});
+canvas.addEventListener('touchstart',e=>{if(e.touches.length===1){drag=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY;}});
+canvas.addEventListener('touchend',()=>drag=false);
+canvas.addEventListener('touchmove',e=>{e.preventDefault();if(e.touches.length===1&&drag){vx+=e.touches[0].clientX-lx;vy+=e.touches[0].clientY-ly;lx=e.touches[0].clientX;ly=e.touches[0].clientY;applyT();}},{passive:false});
+
+document.getElementById('zi').onclick=()=>{vs=Math.min(3,vs+0.12);applyT();};
+document.getElementById('zo').onclick=()=>{vs=Math.max(0.3,vs-0.12);applyT();};
+document.getElementById('zr').onclick=()=>{vs=0.82;vx=0;vy=0;applyT();};
+
+// ─── PANEL ───────────────────────────────────────────────────────────────────
+function openPanel(color,light,icon,title,items){
+  document.getElementById('pbar').style.background=color;
+  document.getElementById('picon').textContent=icon;
+  const pt=document.getElementById('ptitle');
+  pt.textContent=title; pt.style.color=color;
+  const ul=document.getElementById('pitems'); ul.innerHTML='';
+  items.forEach(item=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<span style="color:${color};font-size:14px;font-weight:700;flex-shrink:0;margin-top:-1px">›</span><span>${item}</span>`;
+    ul.appendChild(li);
+  });
+  document.getElementById('panel').classList.add('open');
+}
+document.getElementById('pclose').onclick=()=>document.getElementById('panel').classList.remove('open');
+canvas.onclick=()=>document.getElementById('panel').classList.remove('open');
+
+// ─── HINT ────────────────────────────────────────────────────────────────────
+setTimeout(()=>document.getElementById('hint').style.opacity='0',4500);
+
+// ─── ANIMATE IN ──────────────────────────────────────────────────────────────
+Llines.style.opacity='0'; Lnodes.style.opacity='0';
+setTimeout(()=>{Llines.style.transition='opacity 0.5s';Llines.style.opacity='1';},80);
+setTimeout(()=>{Lnodes.style.transition='opacity 0.5s';Lnodes.style.opacity='1';},320);
+</script>
+</body>
+</html>
